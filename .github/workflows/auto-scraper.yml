@@ -1,0 +1,231 @@
+name: Auto Scraper from Issue
+
+on:
+  issues:
+    types: [opened, edited]
+
+jobs:
+  scrape-videos:
+    if: github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Extract URLs and Category from issue
+      id: extract_urls
+      run: |
+        # Extract issue body and check if it contains URLs
+        ISSUE_BODY="${{ github.event.issue.body }}"
+        echo "Issue body: $ISSUE_BODY"
+
+        # Check if this is a scraping request issue
+        if echo "$ISSUE_BODY" | grep -q "\[SCRAPE\]" || echo "$ISSUE_BODY" | grep -q "Video Scraping Request"; then
+          echo "Scraping request detected"
+          echo "is_scraping_request=true" >> $GITHUB_OUTPUT
+        else
+          echo "Not a scraping request"
+          echo "is_scraping_request=false" >> $GITHUB_OUTPUT
+        fi
+
+        # Extract category from issue body
+        CATEGORY=$(echo "$ISSUE_BODY" | grep -i "Category Name" | sed 's/.*\[\(.*\)\].*/\1/' | tr -d '[]' | xargs)
+        if [ -z "$CATEGORY" ]; then
+          CATEGORY="general"
+        fi
+        echo "category=$CATEGORY" >> $GITHUB_OUTPUT
+        echo "Extracted category: $CATEGORY"
+
+        # Check if issue contains URLs (basic check)
+        if echo "$ISSUE_BODY" | grep -qE "(https?://|www\.)"; then
+          echo "URLs detected in issue"
+          echo "has_urls=true" >> $GITHUB_OUTPUT
+
+          # Extract URLs and save to urls.txt
+          # More sophisticated URL extraction
+          echo "$ISSUE_BODY" | grep -oE "(https?://[^\s\)]+|www\.[^\s\)]+)" | \
+            grep -v "github.com" | \
+            grep -v "githubusercontent.com" | \
+            head -50 > urls.txt
+
+          # Count extracted URLs
+          URL_COUNT=$(wc -l < urls.txt)
+          echo "url_count=$URL_COUNT" >> $GITHUB_OUTPUT
+          echo "Extracted $URL_COUNT URLs"
+        else
+          echo "No URLs detected in issue"
+          echo "has_urls=false" >> $GITHUB_OUTPUT
+        fi
+
+    - name: Run Multi-Platform Scraper
+      if: steps.extract_urls.outputs.has_urls == 'true' && steps.extract_urls.outputs.is_scraping_request == 'true'
+      run: |
+        echo "Running multi-platform scraper..."
+        echo "Category: ${{ steps.extract_urls.outputs.category }}"
+        python run_with_file.py --input urls.txt --username "${{ github.event.issue.user.login }}" --category "${{ steps.extract_urls.outputs.category }}"
+
+    - name: Check if scraping was successful
+      if: steps.extract_urls.outputs.has_urls == 'true' && steps.extract_urls.outputs.is_scraping_request == 'true'
+      id: check_success
+      run: |
+        if [ -f "result.m3u" ] && [ -s "result.m3u" ]; then
+          echo "Scraping completed successfully"
+          echo "success=true" >> $GITHUB_OUTPUT
+
+          # Count videos scraped
+          VIDEO_COUNT=$(grep -c "^https" result.m3u || echo "0")
+          echo "video_count=$VIDEO_COUNT" >> $GITHUB_OUTPUT
+        else
+          echo "Scraping failed or no results"
+          echo "success=false" >> $GITHUB_OUTPUT
+        fi
+
+    - name: Update result.m3u
+      if: steps.check_success.outputs.success == 'true'
+      run: |
+        # Configure git
+        git config --local user.email "action@github.com"
+        git config --local user.name "GitHub Action"
+
+        # Add all changes including result.m3u, m3u/ folder, and any output files
+        git add .
+
+        # Check if there are changes to commit
+        if git diff --staged --quiet; then
+          echo "No changes to commit"
+        else
+          # Commit with detailed message
+          git commit -m "feat: Auto-update from issue #${{ github.event.issue.number }}
+
+          - Processed ${{ steps.extract_urls.outputs.url_count }} URLs
+          - Added ${{ steps.check_success.outputs.video_count }} videos to result.m3u
+          - Generated new-<timestamp>-<username>.m3u in m3u/ folder
+          - Generated output files in output/ folder
+          - Timestamp: $(date -u '+%Y-%m-%d %H:%M:%S UTC')
+
+          Issue: ${{ github.event.issue.html_url }}"
+
+          # Push changes
+          git push origin HEAD:master
+        fi
+
+    - name: Comment on issue with results
+      if: steps.check_success.outputs.success == 'true'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+
+          // Read result.m3u to get video count
+          let videoCount = 0;
+          try {
+            const content = fs.readFileSync('result.m3u', 'utf8');
+            videoCount = (content.match(/^https/gm) || []).length;
+          } catch (error) {
+            console.log('Error reading result.m3u:', error);
+          }
+
+          // Create comment
+          // Read category file if exists
+          let categoryInfo = '';
+          try {
+            const categoryFiles = require('fs').readdirSync('category/').filter(f => f.endsWith('.json'));
+            if (categoryFiles.length > 0) {
+              categoryInfo = `\n**Category file:** \`category/${{ steps.extract_urls.outputs.category }}-<timestamp>.json\` created`;
+            }
+          } catch (error) {
+            console.log('No category files found');
+          }
+
+          const comment = `## SUCCESS: Scraping Completed Successfully!
+
+          **Videos scraped:** ${videoCount}
+          **URLs processed:** ${{ steps.extract_urls.outputs.url_count }}
+          **Category:** ${{ steps.extract_urls.outputs.category }}
+          **Result file:** \`result.m3u\` has been updated
+          **New session file:** \`m3u/new-<timestamp>-${{ github.event.issue.user.login }}.m3u\` created${categoryInfo}
+          **Timestamp:** ${new Date().toISOString()}
+
+          The scraper has successfully processed all URLs from this issue and updated the main result file.`;
+
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: comment
+          });
+
+    - name: Comment on issue with error
+      if: steps.check_success.outputs.success == 'false' && steps.extract_urls.outputs.is_scraping_request == 'true'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const comment = `## ERROR: Scraping Failed
+
+          The scraper was unable to process the URLs from this issue. Please check:
+          - URLs are valid and accessible
+          - URLs are from supported platforms
+          - Issue body contains proper URL format
+
+          **Supported platforms:** YouTube, Dailymotion, Vimeo, Twitch, Rumble, Odysee, PeerTube, Niconico, Bilibili
+
+          **URLs found:** ${{ steps.extract_urls.outputs.url_count }}`;
+
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: comment
+          });
+
+    - name: Comment on non-scraping issue
+      if: steps.extract_urls.outputs.is_scraping_request == 'false'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const comment = `## INFO: Not a Scraping Request
+
+          This issue is not a video scraping request. To request video scraping:
+          1. Use the "Video Scraping Request" template
+          2. Include the \`[SCRAPE]\` label in the title
+          3. Provide valid video URLs in the issue body
+
+          The auto-scraper only processes issues with the scraping request template.`;
+
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: comment
+          });
+
+    - name: Close issue
+      if: steps.check_success.outputs.success == 'true'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          github.rest.issues.update({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            state: 'closed'
+          });
+
+    - name: Upload result.m3u as artifact
+      if: steps.check_success.outputs.success == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: result-m3u-${{ github.run_number }}
+        path: result.m3u
+        retention-days: 30

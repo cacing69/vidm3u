@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Video Scraping Request
+    url: https://github.com/ibnulmutaki/paquetil/issues/new?template=video-scraping-request.md
+    about: Request to scrape videos from various platforms and add to M3U playlist
+  - name: Bug Report
+    url: https://github.com/ibnulmutaki/paquetil/issues/new?template=bug-report.md
+    about: Report a bug or issue with the video scraper
+  - name: Feature Request
+    url: https://github.com/ibnulmutaki/paquetil/issues/new?template=feature-request.md
+    about: Suggest an idea for this project
