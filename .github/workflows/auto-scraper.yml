@@ -8,27 +8,39 @@ jobs:
   scrape-videos:
     if: github.event.issue.state == 'open'
     runs-on: ubuntu-latest
+    timeout-minutes: 10  # Timeout lebih pendek untuk kecepatan
 
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
+      with:
+        fetch-depth: 1  # Hanya fetch commit terakhir untuk kecepatan
 
     - name: Set up Python
       uses: actions/setup-python@v4
       with:
         python-version: '3.11'
+        cache: 'pip'  # Cache pip dependencies
+
+    - name: Cache pip dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
 
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install -r requirements.txt
+        pip install --no-cache-dir -r requirements.txt
 
     - name: Extract URLs and Category from issue
       id: extract_urls
       run: |
         # Extract issue body and check if it contains URLs
         ISSUE_BODY="${{ github.event.issue.body }}"
-        echo "Issue body: $ISSUE_BODY"
+        echo "Processing issue body..."
 
         # Check if this is a scraping request issue
         if echo "$ISSUE_BODY" | grep -q "\[SCRAPE\]" || echo "$ISSUE_BODY" | grep -q "Video Scraping Request"; then
@@ -52,17 +64,22 @@ jobs:
           echo "URLs detected in issue"
           echo "has_urls=true" >> $GITHUB_OUTPUT
 
-          # Extract URLs and save to urls.txt
-          # More sophisticated URL extraction
+          # Extract URLs and save to urls.txt - FIXED VERSION
           echo "$ISSUE_BODY" | grep -oE "(https?://[^\s\)]+|www\.[^\s\)]+)" | \
             grep -v "github.com" | \
             grep -v "githubusercontent.com" | \
+            grep -v "VIDEO_ID" | \
+            grep -v "CHANNEL" | \
             head -50 > urls.txt
 
           # Count extracted URLs
           URL_COUNT=$(wc -l < urls.txt)
           echo "url_count=$URL_COUNT" >> $GITHUB_OUTPUT
           echo "Extracted $URL_COUNT URLs"
+
+          # Show first few URLs for debugging
+          echo "First few URLs:"
+          head -3 urls.txt
         else
           echo "No URLs detected in issue"
           echo "has_urls=false" >> $GITHUB_OUTPUT
@@ -73,6 +90,8 @@ jobs:
       run: |
         echo "Running multi-platform scraper..."
         echo "Category: ${{ steps.extract_urls.outputs.category }}"
+        echo "URLs to process:"
+        cat urls.txt
         python run_with_file.py --input urls.txt --username "${{ github.event.issue.user.login }}" --category "${{ steps.extract_urls.outputs.category }}"
 
     - name: Check if scraping was successful
@@ -86,6 +105,7 @@ jobs:
           # Count videos scraped
           VIDEO_COUNT=$(grep -c "^https" result.m3u || echo "0")
           echo "video_count=$VIDEO_COUNT" >> $GITHUB_OUTPUT
+          echo "Videos scraped: $VIDEO_COUNT"
         else
           echo "Scraping failed or no results"
           echo "success=false" >> $GITHUB_OUTPUT
