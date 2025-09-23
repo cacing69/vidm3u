@@ -57,9 +57,13 @@ jobs:
     - name: Extract URLs and Category from issue
       id: extract_urls
       run: |
+        # Clean up any existing files
+        rm -f urls.txt
+        
         # Extract issue body and check if it contains URLs
         ISSUE_BODY="${{ github.event.issue.body }}"
         echo "Processing issue body..."
+        echo "Issue body length: ${#ISSUE_BODY}"
 
         # Check if this is a scraping request issue
         if echo "$ISSUE_BODY" | grep -q "\[SCRAPE\]" || echo "$ISSUE_BODY" | grep -q "Video Scraping Request"; then
@@ -81,16 +85,19 @@ jobs:
         # Check if issue contains URLs (basic check)
         if echo "$ISSUE_BODY" | grep -qE "(https?://|www\.)"; then
           echo "URLs detected in issue"
-
+          
           # Use Python script for robust URL extraction
+          echo "Running Python URL extractor..."
           python extract_urls.py "$ISSUE_BODY"
-
+          
           # Check if urls.txt was created and has content
           if [ -f "urls.txt" ] && [ -s "urls.txt" ]; then
             URL_COUNT=$(wc -l < urls.txt)
             echo "url_count=$URL_COUNT" >> $GITHUB_OUTPUT
             echo "has_urls=true" >> $GITHUB_OUTPUT
             echo "Extracted $URL_COUNT valid URLs"
+            echo "URLs content:"
+            cat urls.txt
           else
             echo "No valid URLs found after filtering"
             echo "has_urls=false" >> $GITHUB_OUTPUT

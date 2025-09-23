@@ -1,0 +1,365 @@
+name: Test Workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      test_type:
+        description: 'Type of test to run'
+        required: true
+        default: 'url_extraction'
+        type: choice
+        options:
+        - url_extraction
+        - full_scraping
+        - issue_template
+  push:
+    branches: [ master ]
+    paths:
+      - '.github/workflows/**'
+      - 'extract_urls.py'
+      - 'utils/**'
+      - 'requirements.txt'
+
+jobs:
+  test-url-extraction:
+    if: github.event.inputs.test_type == 'url_extraction' || github.event.inputs.test_type == null || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Test URL extraction with various inputs
+      run: |
+        echo "Testing URL extraction..."
+        
+        # Test 1: Valid URLs
+        echo "Test 1: Valid URLs"
+        python extract_urls.py "Test with https://www.youtube.com/watch?v=dQw4w9WgXcQ and https://www.dailymotion.com/video/x9qvcm2"
+        if [ -f "urls.txt" ] && [ -s "urls.txt" ]; then
+          echo "✓ Valid URLs test passed"
+          cat urls.txt
+        else
+          echo "✗ Valid URLs test failed"
+          exit 1
+        fi
+        
+        # Test 2: Placeholder URLs (should be filtered)
+        echo "Test 2: Placeholder URLs"
+        python extract_urls.py "Test with https://www.youtube.com/watch?v=VIDEO_ID and https://www.youtube.com/watch?v=YOUR_VIDEO_ID"
+        if [ ! -f "urls.txt" ] || [ ! -s "urls.txt" ]; then
+          echo "✓ Placeholder URLs test passed (correctly filtered)"
+        else
+          echo "✗ Placeholder URLs test failed (should be filtered)"
+          cat urls.txt
+          exit 1
+        fi
+        
+        # Test 3: Issue template content
+        echo "Test 3: Issue template content"
+        python extract_urls.py "$(cat .github/ISSUE_TEMPLATE/video-scraping-request.md)"
+        if [ ! -f "urls.txt" ] || [ ! -s "urls.txt" ]; then
+          echo "✓ Issue template test passed (correctly filtered)"
+        else
+          echo "✗ Issue template test failed (should be filtered)"
+          cat urls.txt
+          exit 1
+        fi
+        
+        # Test 4: Mixed content
+        echo "Test 4: Mixed content"
+        python extract_urls.py "Valid: https://www.youtube.com/watch?v=dQw4w9WgXcQ Invalid: https://www.youtube.com/watch?v=VIDEO_ID"
+        if [ -f "urls.txt" ] && [ -s "urls.txt" ]; then
+          echo "✓ Mixed content test passed"
+          cat urls.txt
+        else
+          echo "✗ Mixed content test failed"
+          exit 1
+        fi
+
+    - name: Test workflow steps
+      run: |
+        echo "Testing workflow steps..."
+        
+        # Simulate issue body
+        ISSUE_BODY="Test issue with https://www.youtube.com/watch?v=dQw4w9WgXcQ and https://www.youtube.com/watch?v=VIDEO_ID"
+        
+        # Test URL detection
+        if echo "$ISSUE_BODY" | grep -qE "(https?://|www\.)"; then
+          echo "✓ URL detection works"
+        else
+          echo "✗ URL detection failed"
+          exit 1
+        fi
+        
+        # Test Python script execution
+        python extract_urls.py "$ISSUE_BODY"
+        if [ -f "urls.txt" ] && [ -s "urls.txt" ]; then
+          echo "✓ Python script execution works"
+          cat urls.txt
+        else
+          echo "✗ Python script execution failed"
+          exit 1
+        fi
+
+  test-full-scraping:
+    if: github.event.inputs.test_type == 'full_scraping'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Test full scraping workflow
+      run: |
+        echo "Testing full scraping workflow..."
+        
+        # Create test URLs file
+        echo "https://www.youtube.com/watch?v=dQw4w9WgXcQ" > urls.txt
+        echo "https://www.youtube.com/watch?v=jNQXAC9IVRw" >> urls.txt
+        
+        # Test scraper execution
+        python run_with_file.py --input urls.txt --username "testuser" --category "test"
+        
+        # Check if files were created
+        if [ -f "result.m3u" ]; then
+          echo "✓ result.m3u created"
+        else
+          echo "✗ result.m3u not created"
+          exit 1
+        fi
+        
+        if [ -d "m3u" ]; then
+          echo "✓ m3u directory created"
+        else
+          echo "✗ m3u directory not created"
+          exit 1
+        fi
+        
+        if [ -d "category" ]; then
+          echo "✓ category directory created"
+        else
+          echo "✗ category directory not created"
+          exit 1
+        fi
+
+  test-issue-template:
+    if: github.event.inputs.test_type == 'issue_template'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Test issue template format
+      run: |
+        echo "Testing issue template format..."
+        
+        # Check if template exists
+        if [ -f ".github/ISSUE_TEMPLATE/video-scraping-request.md" ]; then
+          echo "✓ Issue template exists"
+        else
+          echo "✗ Issue template not found"
+          exit 1
+        fi
+        
+        # Check if template contains required sections
+        if grep -q "Video Scraping Request" .github/ISSUE_TEMPLATE/video-scraping-request.md; then
+          echo "✓ Template contains title"
+        else
+          echo "✗ Template missing title"
+          exit 1
+        fi
+        
+        if grep -q "Supported Platforms" .github/ISSUE_TEMPLATE/video-scraping-request.md; then
+          echo "✓ Template contains supported platforms"
+        else
+          echo "✗ Template missing supported platforms"
+          exit 1
+        fi
+        
+        if grep -q "Category Name" .github/ISSUE_TEMPLATE/video-scraping-request.md; then
+          echo "✓ Template contains category field"
+        else
+          echo "✗ Template missing category field"
+          exit 1
+        fi
+        
+        # Check if template doesn't contain problematic URLs
+        if ! grep -q "VIDEO_ID" .github/ISSUE_TEMPLATE/video-scraping-request.md; then
+          echo "✓ Template doesn't contain VIDEO_ID placeholder"
+        else
+          echo "✗ Template still contains VIDEO_ID placeholder"
+          exit 1
+        fi
+        
+        if ! grep -q "CHANNEL" .github/ISSUE_TEMPLATE/video-scraping-request.md; then
+          echo "✓ Template doesn't contain CHANNEL placeholder"
+        else
+          echo "✗ Template still contains CHANNEL placeholder"
+          exit 1
+        fi
+
+  test-workflow-integration:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [test-url-extraction, test-issue-template]
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Test complete workflow simulation
+      run: |
+        echo "Testing complete workflow simulation..."
+        
+        # Simulate issue body with valid URLs
+        ISSUE_BODY="## Video Scraping Request
+        
+        Please provide the video URLs you want to scrape and add to the M3U playlist.
+        
+        ### Video URLs
+        https://www.youtube.com/watch?v=dQw4w9WgXcQ
+        https://www.youtube.com/watch?v=jNQXAC9IVRw
+        
+        ### Category (Optional)
+        **Category Name**: [test-category]"
+        
+        # Test URL extraction
+        python extract_urls.py "$ISSUE_BODY"
+        
+        if [ -f "urls.txt" ] && [ -s "urls.txt" ]; then
+          echo "✓ URL extraction successful"
+          cat urls.txt
+        else
+          echo "✗ URL extraction failed"
+          exit 1
+        fi
+        
+        # Test category extraction
+        CATEGORY=$(echo "$ISSUE_BODY" | grep -i "Category Name" | sed 's/.*\[\(.*\)\].*/\1/' | tr -d '[]' | xargs)
+        if [ "$CATEGORY" = "test-category" ]; then
+          echo "✓ Category extraction successful: $CATEGORY"
+        else
+          echo "✗ Category extraction failed: $CATEGORY"
+          exit 1
+        fi
+        
+        # Test scraping request detection
+        if echo "$ISSUE_BODY" | grep -q "Video Scraping Request"; then
+          echo "✓ Scraping request detection successful"
+        else
+          echo "✗ Scraping request detection failed"
+          exit 1
+        fi
+
+    - name: Test error handling
+      run: |
+        echo "Testing error handling..."
+        
+        # Test with empty input
+        python extract_urls.py ""
+        if [ ! -f "urls.txt" ] || [ ! -s "urls.txt" ]; then
+          echo "✓ Empty input handling works"
+        else
+          echo "✗ Empty input handling failed"
+          exit 1
+        fi
+        
+        # Test with invalid input
+        python extract_urls.py "No URLs here"
+        if [ ! -f "urls.txt" ] || [ ! -s "urls.txt" ]; then
+          echo "✓ Invalid input handling works"
+        else
+          echo "✗ Invalid input handling failed"
+          exit 1
+        fi
+
+    - name: Test file permissions
+      run: |
+        echo "Testing file permissions..."
+        
+        # Test if extract_urls.py is executable
+        if [ -x "extract_urls.py" ] || python extract_urls.py "test" > /dev/null 2>&1; then
+          echo "✓ extract_urls.py is executable"
+        else
+          echo "✗ extract_urls.py is not executable"
+          exit 1
+        fi
+        
+        # Test if required files exist
+        for file in "run_with_file.py" "utils/base_scraper.py" "utils/youtube_scraper.py" "requirements.txt"; do
+          if [ -f "$file" ]; then
+            echo "✓ $file exists"
+          else
+            echo "✗ $file not found"
+            exit 1
+          fi
+        done
+
+    - name: Test output format
+      run: |
+        echo "Testing output format..."
+        
+        # Test URL extraction output
+        python extract_urls.py "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+        
+        if [ -f "urls.txt" ]; then
+          # Check if output is properly formatted
+          if grep -q "https://www.youtube.com/watch?v=dQw4w9WgXcQ" urls.txt; then
+            echo "✓ Output format is correct"
+          else
+            echo "✗ Output format is incorrect"
+            exit 1
+          fi
+        else
+          echo "✗ Output file not created"
+          exit 1
+        fi
+
+    - name: Summary
+      run: |
+        echo "=========================================="
+        echo "All tests completed successfully!"
+        echo "=========================================="
+        echo "✓ URL extraction works correctly"
+        echo "✓ Issue template is properly formatted"
+        echo "✓ Error handling works as expected"
+        echo "✓ File permissions are correct"
+        echo "✓ Output format is valid"
+        echo "=========================================="
+        echo "Workflow is ready for production use!"

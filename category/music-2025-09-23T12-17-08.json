@@ -1,0 +1,170 @@
+{
+  "category": "music",
+  "platform": "Youtube",
+  "timestamp": "2025-09-23T12-17-08",
+  "username": "testuser",
+  "source": "/Users/ibnulmutaki/Development/github/paquetil/vidm3u/urls.txt",
+  "video_count": 20,
+  "videos": [
+    {
+      "title": "Top 10 Samples in Hip-Hop History - Part 6",
+      "author_name": "DJ Funktual",
+      "video_url": "https://www.youtube.com/watch?v=uwvX7lPTgv8",
+      "thumbnail_url": "https://i.ytimg.com/vi/uwvX7lPTgv8/hqdefault.jpg",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455409"
+    },
+    {
+      "title": "MFSB - Cheaper to Keep Her",
+      "author_name": "soulbrothanumbahone",
+      "video_url": "https://www.youtube.com/watch?v=z3cA1TC5x88",
+      "thumbnail_url": "https://i.ytimg.com/vi/z3cA1TC5x88/hqdefault.jpg",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455415"
+    },
+    {
+      "title": "The Isley Brothers - Between the Sheets (Official Audio)",
+      "author_name": "TheIsleyBrothersVEVO",
+      "video_url": "https://www.youtube.com/watch?v=Pf_si60K9nM",
+      "thumbnail_url": "https://i.ytimg.com/vi/Pf_si60K9nM/hqdefault.jpg",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455417"
+    },
+    {
+      "title": "The Whole Darn Family - Seven Minutes Of Funk ( 1976 ) HD",
+      "author_name": "Nicolas Reboux",
+      "video_url": "https://www.youtube.com/watch?v=jDeaMeUsrtA",
+      "thumbnail_url": "https://i.ytimg.com/vi/jDeaMeUsrtA/hqdefault.jpg",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455419"
+    },
+    {
+      "title": "Steely Dan - Black Cow - (Aja, 1977)",
+      "author_name": "djclay33",
+      "video_url": "https://www.youtube.com/watch?v=JzrDs_Vaho4",
+      "thumbnail_url": "https://i.ytimg.com/vi/JzrDs_Vaho4/hqdefault.jpg",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455420"
+    },
+    {
+      "title": "Ann Peebles I Can t Stand the Rain",
+      "author_name": "SujeevaK",
+      "video_url": "https://www.youtube.com/watch?v=g5Rjo_imHDE",
+      "thumbnail_url": "https://i.ytimg.com/vi/g5Rjo_imHDE/hqdefault.jpg",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455422"
+    },
+    {
+      "title": "Top 10 Samples in Hip-Hop History - Part 4",
+      "author_name": "DJ Funktual",
+      "video_url": "https://www.youtube.com/watch?v=LZQE-ccJP20",
+      "thumbnail_url": "https://i.ytimg.com/vi/LZQE-ccJP20/hqdefault.jpg",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455423"
+    },
+    {
+      "title": "Ballin' Jack - Found A Child",
+      "author_name": "getondowntv",
+      "video_url": "https://www.youtube.com/watch?v=a2sQ5AReoVg",
+      "thumbnail_url": "https://i.ytimg.com/vi/a2sQ5AReoVg/hqdefault.jpg",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455425"
+    },
+    {
+      "title": "Leon Haywood - I Want a Do Something Freaky To You",
+      "author_name": "OldSchoolChibani",
+      "video_url": "https://www.youtube.com/watch?v=BoeStB36dic",
+      "thumbnail_url": "https://i.ytimg.com/vi/BoeStB36dic/hqdefault.jpg",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455426"
+    },
+    {
+      "title": "Sukiyaki (Ue o Muite Arukou) - Kyu Sakamoto (English Translation and Lyrics)",
+      "author_name": "Sugarfree",
+      "video_url": "https://www.youtube.com/watch?v=C35DrtPlUbc",
+      "thumbnail_url": "https://i.ytimg.com/vi/C35DrtPlUbc/hqdefault.jpg",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455428"
+    },
+    {
+      "title": "Freddie Scott - (You) Got What I Need (Slayd5000)",
+      "author_name": "Slayd5000",
+      "video_url": "https://www.youtube.com/watch?v=ZvsTfc3OBTA",
+      "thumbnail_url": "https://i.ytimg.com/vi/ZvsTfc3OBTA/hqdefault.jpg",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455429"
+    },
+    {
+      "title": "Top 10 Samples in Hip-Hop History - Part 1",
+      "author_name": "DJ Funktual",
+      "video_url": "https://www.youtube.com/watch?v=LfqlG8gSkeA",
+      "thumbnail_url": "https://i.ytimg.com/vi/LfqlG8gSkeA/hqdefault.jpg",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455431"
+    },
+    {
+      "title": "Labi Siffre - I Got The... (1975)",
+      "author_name": "aquarianrealm",
+      "video_url": "https://www.youtube.com/watch?v=xKISdd2mKzU",
+      "thumbnail_url": "https://i.ytimg.com/vi/xKISdd2mKzU/hqdefault.jpg",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455432"
+    },
+    {
+      "title": "Ronnie Hudson - West Coast Poplock",
+      "author_name": "BrownPrider Funk",
+      "video_url": "https://www.youtube.com/watch?v=rPZ5VlsGGo8",
+      "thumbnail_url": "https://i.ytimg.com/vi/rPZ5VlsGGo8/hqdefault.jpg",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455433"
+    },
+    {
+      "title": "Don't Burn Down the Bridge",
+      "author_name": "Gladys Knight & The Pips - Topic",
+      "video_url": "https://www.youtube.com/watch?v=tTGddOBCNEI",
+      "thumbnail_url": "https://i.ytimg.com/vi/tTGddOBCNEI/hqdefault.jpg",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455435"
+    },
+    {
+      "title": "Dyke & The Blazers - Let A Woman Be A Woman & Let A Man Be A Man",
+      "author_name": "FunkNationZ",
+      "video_url": "https://www.youtube.com/watch?v=aep9Q0fSnSk",
+      "thumbnail_url": "https://i.ytimg.com/vi/aep9Q0fSnSk/hqdefault.jpg",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455436"
+    },
+    {
+      "title": "Sly & the Family Stone - Into My Own Thing",
+      "author_name": "mrpink1",
+      "video_url": "https://www.youtube.com/watch?v=qo1UyHeRgEw",
+      "thumbnail_url": "https://i.ytimg.com/vi/qo1UyHeRgEw/hqdefault.jpg",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455437"
+    },
+    {
+      "title": "Liquid Liquid - \"Cavern\" 1982",
+      "author_name": "Terry Tolkin",
+      "video_url": "https://www.youtube.com/watch?v=IL45YOtbuy0",
+      "thumbnail_url": "https://i.ytimg.com/vi/IL45YOtbuy0/hqdefault.jpg?sqp=-oaymwEmCOADEOgC8quKqQMa8AEB-AH8BIAC4AOKAgwIABABGDYgZShRMA8=&rs=AOn4CLCHD1t985LuVUg3QIjQpxE5muN14Q",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455439"
+    },
+    {
+      "title": "john holt i will",
+      "author_name": "merrydown123",
+      "video_url": "https://www.youtube.com/watch?v=Y6MHBiMu-zc",
+      "thumbnail_url": "https://i.ytimg.com/vi/Y6MHBiMu-zc/hqdefault.jpg",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455440"
+    },
+    {
+      "title": "Kool & The Gang - Summer Madness",
+      "author_name": "VIBEChannel",
+      "video_url": "https://www.youtube.com/watch?v=2SFt7JHwJeg",
+      "thumbnail_url": "https://i.ytimg.com/vi/2SFt7JHwJeg/hqdefault.jpg",
+      "platform": "Youtube",
+      "scraped_at": "2025-09-23T12:17:25.455442"
+    }
+  ]
+}

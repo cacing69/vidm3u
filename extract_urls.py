@@ -26,12 +26,16 @@ def extract_urls_from_issue(issue_body):
     # Patterns to exclude (placeholders and examples)
     exclude_patterns = [
         'VIDEO_ID',
+        'YOUR_VIDEO_ID',
         'CHANNEL',
+        'YOUR_CHANNEL',
         'x9qvcm2',
-        '347119375',
+        '347119375', 
         'replace.*with.*actual',
         'replace.*VIDEO_ID',
-        'replace.*CHANNEL'
+        'replace.*YOUR_VIDEO_ID',
+        'replace.*CHANNEL',
+        'replace.*YOUR_CHANNEL'
     ]
 
     # Extract URLs using regex
