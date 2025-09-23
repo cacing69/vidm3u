@@ -11,15 +11,15 @@ assignees: ''
 Please provide the video URLs you want to scrape and add to the M3U playlist.
 
 ### Supported Platforms
-- **YouTube**: `https://www.youtube.com/watch?v=VIDEO_ID`
-- **Dailymotion**: `https://www.dailymotion.com/video/VIDEO_ID`
-- **Vimeo**: `https://vimeo.com/VIDEO_ID`
-- **Twitch**: `https://www.twitch.tv/videos/VIDEO_ID`
-- **Rumble**: `https://rumble.com/VIDEO_ID`
-- **Odysee**: `https://odysee.com/@CHANNEL/VIDEO`
-- **PeerTube**: `https://peertube.fr/videos/watch/VIDEO_ID`
-- **Niconico**: `https://www.nicovideo.jp/watch/VIDEO_ID`
-- **Bilibili**: `https://www.bilibili.com/video/VIDEO_ID`
+- **YouTube**: `https://www.youtube.com/watch?v=VIDEO_ID` (replace VIDEO_ID with actual video ID)
+- **Dailymotion**: `https://www.dailymotion.com/video/VIDEO_ID` (replace VIDEO_ID with actual video ID)
+- **Vimeo**: `https://vimeo.com/VIDEO_ID` (replace VIDEO_ID with actual video ID)
+- **Twitch**: `https://www.twitch.tv/videos/VIDEO_ID` (replace VIDEO_ID with actual video ID)
+- **Rumble**: `https://rumble.com/VIDEO_ID` (replace VIDEO_ID with actual video ID)
+- **Odysee**: `https://odysee.com/@CHANNEL/VIDEO` (replace CHANNEL and VIDEO with actual values)
+- **PeerTube**: `https://peertube.fr/videos/watch/VIDEO_ID` (replace VIDEO_ID with actual video ID)
+- **Niconico**: `https://www.nicovideo.jp/watch/VIDEO_ID` (replace VIDEO_ID with actual video ID)
+- **Bilibili**: `https://www.bilibili.com/video/VIDEO_ID` (replace VIDEO_ID with actual video ID)
 
 ### Video URLs
 Please paste your video URLs below (one URL per line):
